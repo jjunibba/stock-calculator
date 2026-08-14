@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>매매 비중 계산기</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+  :root{
+    --ink: #0e1f1c;
+    --paper: #f4f1e8;
+    --paper-line: #d9d3c0;
+    --stock: #1f5c4f;
+    --stock-soft: #cde4dc;
+    --cash: #b8703a;
+    --cash-soft: #f0dbc4;
+    --accent: #1f5c4f;
+    --buy: #1f5c4f;
+    --sell: #a5443b;
+  }
+
+  *{ box-sizing:border-box; }
+
+  body{
+    margin:0;
+    min-height:100vh;
+    background: var(--paper);
+    background-image:
+      linear-gradient(var(--paper-line) 1px, transparent 1px);
+    background-size: 100% 32px;
+    font-family:'Space Grotesk', sans-serif;
+    color: var(--ink);
+    display:flex;
+    justify-content:center;
+    padding: 40px 16px 80px;
+  }
+
+  .sheet{
+    width: 100%;
+    max-width: 480px;
+  }
+
+  .eyebrow{
+    font-family:'JetBrains Mono', monospace;
+    font-size:12px;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--stock);
+    margin-bottom: 6px;
+  }
+
+  h1{
+    font-size: 26px;
+    font-weight:700;
+    margin: 0 0 6px;
+    letter-spacing: -0.01em;
+  }
+
+  .lede{
+    font-size: 14px;
+    color: #5b5b52;
+    margin: 0 0 32px;
+    line-height:1.5;
+  }
+
+  section{
+    margin-bottom: 34px;
+  }
+
+  .section-title{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    letter-spacing:0.08em;
+    text-transform:uppercase;
+    color:#7a7a6f;
+    border-bottom: 1px solid var(--paper-line);
+    padding-bottom: 8px;
+    margin-bottom: 18px;
+  }
+
+  .field{
+    margin-bottom: 16px;
+  }
+
+  .field label{
+    display:block;
+    font-size: 13px;
+    color:#5b5b52;
+    margin-bottom: 6px;
+  }
+
+  .input-row{
+    display:flex;
+    align-items:baseline;
+    border-bottom: 1.5px solid var(--ink);
+    padding-bottom: 4px;
+    transition: border-color 0.15s ease;
+  }
+  .input-row:focus-within{
+    border-color: var(--stock);
+  }
+
+  .input-row .unit{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 14px;
+    color:#8a8a7d;
+    margin-right: 8px;
+  }
+  .input-row .unit.suffix{
+    margin-right:0;
+    margin-left:8px;
+  }
+
+  input[type=text]{
+    border:none;
+    outline:none;
+    background: transparent;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 20px;
+    font-weight:500;
+    width: 100%;
+    text-align:right;
+    color: var(--ink);
+  }
+  input[type=text]::placeholder{
+    color:#c4c0b0;
+  }
+
+  .valuation{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 13px;
+    color:#7a7a6f;
+    padding-top: 4px;
+  }
+  .valuation strong{
+    color: var(--ink);
+    font-size:15px;
+    font-weight:700;
+  }
+
+  /* ratio bar */
+  .ratio-bar{
+    display:flex;
+    height: 34px;
+    border-radius: 6px;
+    overflow:hidden;
+    border: 1px solid var(--ink);
+    margin-bottom: 14px;
+  }
+  .ratio-bar .seg{
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-family:'JetBrains Mono', monospace;
+    font-size: 12px;
+    font-weight:700;
+    transition: width 0.35s ease;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  .ratio-bar .seg.stock{ background: var(--stock-soft); color: var(--stock); }
+  .ratio-bar .seg.cash{ background: var(--cash-soft); color: var(--cash); }
+
+  .legend{
+    display:flex;
+    gap: 20px;
+    font-size: 13px;
+    color:#5b5b52;
+  }
+  .legend span{ display:flex; align-items:center; gap:6px; }
+  .dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
+  .dot.stock{ background: var(--stock); }
+  .dot.cash{ background: var(--cash); }
+
+  /* target */
+  .target-input{
+    display:flex;
+    align-items:center;
+    gap: 10px;
+    margin-bottom: 20px;
+  }
+  .target-input input[type=range]{
+    flex:1;
+    accent-color: var(--stock);
+  }
+  .target-value{
+    font-family:'JetBrains Mono', monospace;
+    font-weight:700;
+    font-size: 18px;
+    min-width: 52px;
+    text-align:right;
+  }
+
+  .result-card{
+    background: var(--ink);
+    color: var(--paper);
+    border-radius: 12px;
+    padding: 22px 20px;
+    position: relative;
+    overflow:hidden;
+  }
+  .result-card .tag{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.1em;
+    text-transform:uppercase;
+    opacity:0.6;
+    margin-bottom: 8px;
+  }
+  .result-card .amount{
+    font-family:'JetBrains Mono', monospace;
+    font-size: 30px;
+    font-weight:700;
+    letter-spacing:-0.01em;
+  }
+  .result-card .amount.buy{ color: #8fd6bc; }
+  .result-card .amount.sell{ color: #e8a89a; }
+  .result-card .desc{
+    font-size: 13px;
+    opacity:0.75;
+    margin-top: 8px;
+    line-height:1.5;
+  }
+
+  footer{
+    text-align:center;
+    font-size: 12px;
+    color:#9b9b8e;
+    margin-top: 40px;
+    line-height:1.6;
+  }
+
+  @media (max-width:380px){
+    h1{ font-size:22px; }
+    .result-card .amount{ font-size:24px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <div class="eyebrow">PORTFOLIO · SPLIT</div>
+  <h1>매매 비중 계산기</h1>
+  <p class="lede">보유 종목과 현금의 비중을 평가액 기준으로 계산합니다.</p>
+
+  <section>
+    <div class="section-title">보유 정보 입력</div>
+
+    <div class="field">
+      <label>호가</label>
+      <div class="input-row">
+        <span class="unit">₩</span>
+        <input type="text" inputmode="numeric" id="price" placeholder="0">
+        <span class="unit suffix">원</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>갯수</label>
+      <div class="input-row">
+        <input type="text" inputmode="numeric" id="qty" placeholder="0">
+        <span class="unit suffix">주</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>현금</label>
+      <div class="input-row">
+        <span class="unit">₩</span>
+        <input type="text" inputmode="numeric" id="cash" placeholder="0">
+        <span class="unit suffix">원</span>
+      </div>
+    </div>
+
+    <div class="valuation">
+      <span>평가액 (호가 × 갯수)</span>
+      <strong id="valuation">₩0</strong>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">현재 비중</div>
+    <div class="ratio-bar">
+      <div class="seg stock" id="barStock" style="width:50%">0%</div>
+      <div class="seg cash" id="barCash" style="width:50%">0%</div>
+    </div>
+    <div class="legend">
+      <span><i class="dot stock"></i>종목 <b id="stockPct">0%</b></span>
+      <span><i class="dot cash"></i>현금 <b id="cashPct">0%</b></span>
+    </div>
+  </section>
+
+  <section>
+    <div class="section-title">주식 목표 비중 계산</div>
+    <div class="target-input">
+      <input type="range" id="target" min="0" max="100" value="70">
+      <span class="target-value" id="targetValue">70%</span>
+    </div>
+
+    <div class="result-card">
+      <div class="tag" id="resultTag">평가액 기준 종목 비중을 목표치까지 맞추는 데 필요한 매매 금액</div>
+      <div class="amount" id="resultAmount">—</div>
+      <div class="desc" id="resultDesc">호가, 갯수, 현금을 입력하면 계산됩니다.</div>
+    </div>
+  </section>
+
+  <footer>모든 계산은 이 페이지 안에서만 이루어지며 저장되지 않습니다.</footer>
+</div>
+
+<script>
+const priceEl = document.getElementById('price');
+const qtyEl = document.getElementById('qty');
+const cashEl = document.getElementById('cash');
+const targetEl = document.getElementById('target');
+
+const valuationEl = document.getElementById('valuation');
+const barStock = document.getElementById('barStock');
+const barCash = document.getElementById('barCash');
+const stockPctEl = document.getElementById('stockPct');
+const cashPctEl = document.getElementById('cashPct');
+const targetValueEl = document.getElementById('targetValue');
+const resultAmount = document.getElementById('resultAmount');
+const resultDesc = document.getElementById('resultDesc');
+
+function toNumber(str){
+  const n = parseFloat(String(str).replace(/,/g,''));
+  return isFinite(n) && n >= 0 ? n : 0;
+}
+
+function formatWon(n){
+  return '₩' + Math.round(n).toLocaleString('ko-KR');
+}
+
+function sanitizeInput(el){
+  el.addEventListener('input', () => {
+    const raw = el.value.replace(/[^0-9.]/g,'');
+    el.value = raw === '' ? '' : Number(raw).toLocaleString('ko-KR', {maximumFractionDigits: 6});
+    recalc();
+  });
+}
+[priceEl, qtyEl, cashEl].forEach(sanitizeInput);
+targetEl.addEventListener('input', recalc);
+
+function recalc(){
+  const price = toNumber(priceEl.value);
+  const qty = toNumber(qtyEl.value);
+  const cash = toNumber(cashEl.value);
+  const target = Number(targetEl.value);
+
+  const stockValue = price * qty;
+  const total = stockValue + cash;
+
+  valuationEl.textContent = formatWon(stockValue);
+
+  const stockPct = total > 0 ? (stockValue / total) * 100 : 50;
+  const cashPct = total > 0 ? 100 - stockPct : 50;
+
+  barStock.style.width = stockPct + '%';
+  barCash.style.width = cashPct + '%';
+  barStock.textContent = total > 0 ? Math.round(stockPct) + '%' : '';
+  barCash.textContent = total > 0 ? Math.round(cashPct) + '%' : '';
+
+  stockPctEl.textContent = Math.round(stockPct) + '%';
+  cashPctEl.textContent = Math.round(cashPct) + '%';
+
+  targetValueEl.textContent = target + '%';
+
+  if(total <= 0){
+    resultAmount.textContent = '—';
+    resultAmount.className = 'amount';
+    resultDesc.textContent = '호가, 갯수, 현금을 입력하면 계산됩니다.';
+    return;
+  }
+
+  const targetStockValue = total * (target / 100);
+  const diff = targetStockValue - stockValue;
+
+  if(Math.abs(diff) < 1){
+    resultAmount.textContent = '이미 목표 비중입니다';
+    resultAmount.className = 'amount';
+    resultDesc.textContent = '현재 비중이 목표치와 거의 같습니다.';
+    return;
+  }
+
+  const isBuy = diff > 0;
+  resultAmount.textContent = (isBuy ? '+ ' : '− ') + formatWon(Math.abs(diff));
+  resultAmount.className = 'amount ' + (isBuy ? 'buy' : 'sell');
+
+  if(isBuy){
+    const buyQty = price > 0 ? Math.floor(diff / price) : 0;
+    resultDesc.textContent = `목표 비중까지 종목을 ${formatWon(diff)}만큼 추가 매수해야 합니다` + (price > 0 ? ` (약 ${buyQty.toLocaleString('ko-KR')}주).` : '.');
+  } else {
+    const sellQty = price > 0 ? Math.floor(Math.abs(diff) / price) : 0;
+    resultDesc.textContent = `목표 비중까지 종목을 ${formatWon(Math.abs(diff))}만큼 매도해야 합니다` + (price > 0 ? ` (약 ${sellQty.toLocaleString('ko-KR')}주).` : '.');
+  }
+}
+
+recalc();
+</script>
+
+</body>
+</html>
