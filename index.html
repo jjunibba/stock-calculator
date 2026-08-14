@@ -3,21 +3,22 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>매매 비중 계산기</title>
+<title>매매 계산기</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+  @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&display=swap');
 
   :root{
-    --ink: #0e1f1c;
-    --paper: #f4f1e8;
-    --paper-line: #d9d3c0;
-    --stock: #1f5c4f;
-    --stock-soft: #cde4dc;
-    --cash: #b8703a;
-    --cash-soft: #f0dbc4;
-    --accent: #1f5c4f;
-    --buy: #1f5c4f;
-    --sell: #a5443b;
+    --bg: #fbf6ea;
+    --card: #ffffff;
+    --ink: #3d3324;
+    --sub: #8a7c62;
+    --line: #e8dfc9;
+    --melon: #7fb069;
+    --melon-soft: #dcedd0;
+    --melon-deep: #5c8f47;
+    --cash: #e0a458;
+    --cash-soft: #fbe6c6;
+    --sell: #c0563f;
   }
 
   *{ box-sizing:border-box; }
@@ -25,304 +26,356 @@
   body{
     margin:0;
     min-height:100vh;
-    background: var(--paper);
-    background-image:
-      linear-gradient(var(--paper-line) 1px, transparent 1px);
-    background-size: 100% 32px;
-    font-family:'Space Grotesk', sans-serif;
+    background: var(--bg);
+    font-family:'Noto Sans KR', sans-serif;
     color: var(--ink);
     display:flex;
     justify-content:center;
-    padding: 40px 16px 80px;
+    padding: 36px 16px 70px;
   }
 
   .sheet{
-    width: 100%;
-    max-width: 480px;
+    width:100%;
+    max-width: 460px;
   }
 
-  .eyebrow{
-    font-family:'JetBrains Mono', monospace;
-    font-size:12px;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    color: var(--stock);
-    margin-bottom: 6px;
+  .badge{
+    font-size: 13px;
+    color: var(--melon-deep);
+    margin-bottom: 4px;
+    display:flex;
+    align-items:center;
+    gap:6px;
   }
 
   h1{
-    font-size: 26px;
+    font-family:'Noto Sans KR', sans-serif;
     font-weight:700;
-    margin: 0 0 6px;
-    letter-spacing: -0.01em;
+    font-size: 24px;
+    margin: 0 0 8px;
+    color: var(--ink);
   }
 
   .lede{
     font-size: 14px;
-    color: #5b5b52;
-    margin: 0 0 32px;
-    line-height:1.5;
+    color: var(--sub);
+    margin: 0 0 28px;
+    line-height:1.6;
   }
 
-  section{
-    margin-bottom: 34px;
+  .card{
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 20px;
+    padding: 22px 20px;
+    margin-bottom: 20px;
+    box-shadow: 0 2px 0 var(--line);
   }
 
-  .section-title{
-    font-family:'JetBrains Mono', monospace;
-    font-size: 12px;
-    letter-spacing:0.08em;
-    text-transform:uppercase;
-    color:#7a7a6f;
-    border-bottom: 1px solid var(--paper-line);
-    padding-bottom: 8px;
-    margin-bottom: 18px;
-  }
-
-  .field{
+  .card-title{
+    font-family:'Noto Sans KR', sans-serif;
+    font-weight:700;
+    font-size: 15px;
+    color: var(--melon-deep);
     margin-bottom: 16px;
+    display:flex;
+    align-items:center;
+    gap:6px;
   }
+
+  .field{ margin-bottom: 14px; }
+  .field:last-child{ margin-bottom:0; }
 
   .field label{
     display:block;
     font-size: 13px;
-    color:#5b5b52;
+    color: var(--sub);
     margin-bottom: 6px;
   }
 
-  .input-row{
+  .input-pill{
     display:flex;
-    align-items:baseline;
-    border-bottom: 1.5px solid var(--ink);
-    padding-bottom: 4px;
-    transition: border-color 0.15s ease;
+    align-items:center;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 14px;
+    padding: 10px 14px;
+    transition: border-color 0.15s ease, background 0.15s ease;
   }
-  .input-row:focus-within{
-    border-color: var(--stock);
+  .input-pill:focus-within{
+    border-color: var(--melon);
+    background: #fff;
   }
 
-  .input-row .unit{
-    font-family:'JetBrains Mono', monospace;
+  .input-pill .unit{
     font-size: 14px;
-    color:#8a8a7d;
-    margin-right: 8px;
-  }
-  .input-row .unit.suffix{
-    margin-right:0;
-    margin-left:8px;
+    color: var(--sub);
   }
 
   input[type=text]{
     border:none;
     outline:none;
     background: transparent;
-    font-family:'JetBrains Mono', monospace;
-    font-size: 20px;
-    font-weight:500;
-    width: 100%;
+    font-family:'Noto Sans KR', sans-serif;
+    font-size: 18px;
+    font-weight:700;
+    width:100%;
     text-align:right;
     color: var(--ink);
+    padding: 0 8px;
   }
-  input[type=text]::placeholder{
-    color:#c4c0b0;
-  }
+  input[type=text]::placeholder{ color:#c9bfa4; font-weight:400; }
 
-  .valuation{
+  .valuation-row{
     display:flex;
     justify-content:space-between;
     align-items:baseline;
-    font-family:'JetBrains Mono', monospace;
+    margin-top: 16px;
+    padding-top: 14px;
+    border-top: 1px dashed var(--line);
     font-size: 13px;
-    color:#7a7a6f;
-    padding-top: 4px;
+    color: var(--sub);
   }
-  .valuation strong{
-    color: var(--ink);
-    font-size:15px;
-    font-weight:700;
+  .valuation-row strong{
+    font-size: 17px;
+    color: var(--melon-deep);
+  }
+  .valuation-row + .valuation-row{
+    border-top: none;
+    margin-top: 8px;
+    padding-top: 0;
   }
 
-  /* ratio bar */
+  /* ratio */
   .ratio-bar{
     display:flex;
-    height: 34px;
-    border-radius: 6px;
+    height: 30px;
+    border-radius: 15px;
     overflow:hidden;
-    border: 1px solid var(--ink);
+    background: var(--line);
     margin-bottom: 14px;
   }
   .ratio-bar .seg{
     display:flex;
     align-items:center;
     justify-content:center;
-    font-family:'JetBrains Mono', monospace;
     font-size: 12px;
     font-weight:700;
+    color:#fff;
     transition: width 0.35s ease;
     white-space:nowrap;
     overflow:hidden;
   }
-  .ratio-bar .seg.stock{ background: var(--stock-soft); color: var(--stock); }
-  .ratio-bar .seg.cash{ background: var(--cash-soft); color: var(--cash); }
+  .ratio-bar .seg.stock{ background: var(--melon); }
+  .ratio-bar .seg.cash{ background: var(--cash); }
 
   .legend{
     display:flex;
-    gap: 20px;
+    gap: 18px;
     font-size: 13px;
-    color:#5b5b52;
+    color: var(--sub);
   }
   .legend span{ display:flex; align-items:center; gap:6px; }
   .dot{ width:9px; height:9px; border-radius:50%; display:inline-block; }
-  .dot.stock{ background: var(--stock); }
+  .dot.stock{ background: var(--melon); }
   .dot.cash{ background: var(--cash); }
 
   /* target */
-  .target-input{
+  .target-row{
     display:flex;
     align-items:center;
-    gap: 10px;
-    margin-bottom: 20px;
+    gap: 12px;
+    margin-bottom: 18px;
   }
-  .target-input input[type=range]{
+  .target-row input[type=range]{
     flex:1;
-    accent-color: var(--stock);
+    accent-color: var(--melon);
+    height: 4px;
   }
-  .target-value{
-    font-family:'JetBrains Mono', monospace;
+  .target-value-wrap{
+    display:flex;
+    align-items:center;
+    gap: 2px;
+    background: var(--bg);
+    border: 1.5px solid var(--line);
+    border-radius: 12px;
+    padding: 6px 10px;
+    min-width: 68px;
+    transition: border-color 0.15s ease, background 0.15s ease;
+  }
+  .target-value-wrap:focus-within{
+    border-color: var(--melon);
+    background: #fff;
+  }
+  .target-value-input{
+    border:none;
+    outline:none;
+    background: transparent;
+    font-family:'Noto Sans KR', sans-serif;
     font-weight:700;
     font-size: 18px;
-    min-width: 52px;
+    width: 44px;
     text-align:right;
+    color: var(--melon-deep);
+    padding: 0;
+  }
+  .target-value-unit{
+    font-weight:700;
+    font-size: 18px;
+    color: var(--melon-deep);
   }
 
-  .result-card{
-    background: var(--ink);
-    color: var(--paper);
-    border-radius: 12px;
-    padding: 22px 20px;
-    position: relative;
-    overflow:hidden;
+  .result{
+    background: var(--melon-soft);
+    border-radius: 16px;
+    padding: 18px 18px;
+    text-align:center;
   }
-  .result-card .tag{
-    font-family:'JetBrains Mono', monospace;
-    font-size: 11px;
-    letter-spacing: 0.1em;
-    text-transform:uppercase;
-    opacity:0.6;
-    margin-bottom: 8px;
-  }
-  .result-card .amount{
-    font-family:'JetBrains Mono', monospace;
-    font-size: 30px;
+  .result.is-sell{ background: #fbe4dd; }
+
+  .result .amount{
+    font-family:'Noto Sans KR', sans-serif;
     font-weight:700;
-    letter-spacing:-0.01em;
+    font-size: 26px;
+    color: var(--melon-deep);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    flex-wrap: wrap;
+    gap: 8px;
   }
-  .result-card .amount.buy{ color: #8fd6bc; }
-  .result-card .amount.sell{ color: #e8a89a; }
-  .result-card .desc{
+  .result.is-sell .amount{ color: var(--sell); }
+
+  .action-tag{
+    font-weight:700;
+  }
+
+  .qty-tag{
+    font-weight:700;
+  }
+
+  .result .desc{
     font-size: 13px;
-    opacity:0.75;
+    color: var(--sub);
     margin-top: 8px;
-    line-height:1.5;
+    line-height:1.6;
   }
 
   footer{
     text-align:center;
     font-size: 12px;
-    color:#9b9b8e;
-    margin-top: 40px;
-    line-height:1.6;
+    color: var(--sub);
+    margin-top: 32px;
+    line-height:1.7;
   }
 
   @media (max-width:380px){
-    h1{ font-size:22px; }
-    .result-card .amount{ font-size:24px; }
+    h1{ font-size:21px; }
+    .result .amount{ font-size:22px; }
   }
 </style>
 </head>
 <body>
 
 <div class="sheet">
-  <div class="eyebrow">PORTFOLIO · SPLIT</div>
-  <h1>매매 비중 계산기</h1>
+  <h1>매매 계산기</h1>
   <p class="lede">보유 종목과 현금의 비중을 평가액 기준으로 계산합니다.</p>
 
-  <section>
-    <div class="section-title">보유 정보 입력</div>
+  <div class="card">
+    <div class="card-title">🌱 보유 정보 입력</div>
 
     <div class="field">
       <label>호가</label>
-      <div class="input-row">
+      <div class="input-pill">
         <span class="unit">₩</span>
         <input type="text" inputmode="numeric" id="price" placeholder="0">
-        <span class="unit suffix">원</span>
+        <span class="unit">원</span>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>평균단가</label>
+      <div class="input-pill">
+        <span class="unit">₩</span>
+        <input type="text" inputmode="numeric" id="avgPrice" placeholder="0">
+        <span class="unit">원</span>
       </div>
     </div>
 
     <div class="field">
       <label>갯수</label>
-      <div class="input-row">
+      <div class="input-pill">
         <input type="text" inputmode="numeric" id="qty" placeholder="0">
-        <span class="unit suffix">주</span>
+        <span class="unit">주</span>
       </div>
     </div>
 
     <div class="field">
       <label>현금</label>
-      <div class="input-row">
+      <div class="input-pill">
         <span class="unit">₩</span>
         <input type="text" inputmode="numeric" id="cash" placeholder="0">
-        <span class="unit suffix">원</span>
+        <span class="unit">원</span>
       </div>
     </div>
 
-    <div class="valuation">
+    <div class="valuation-row">
       <span>평가액 (호가 × 갯수)</span>
       <strong id="valuation">₩0</strong>
     </div>
-  </section>
+    <div class="valuation-row">
+      <span>평균단가액 (평균단가 × 갯수)</span>
+      <strong id="avgValuation">₩0</strong>
+    </div>
+  </div>
 
-  <section>
-    <div class="section-title">현재 비중</div>
+  <div class="card">
+    <div class="card-title">🥭 현재 비중</div>
     <div class="ratio-bar">
-      <div class="seg stock" id="barStock" style="width:50%">0%</div>
-      <div class="seg cash" id="barCash" style="width:50%">0%</div>
+      <div class="seg stock" id="barStock" style="width:50%"></div>
+      <div class="seg cash" id="barCash" style="width:50%"></div>
     </div>
     <div class="legend">
       <span><i class="dot stock"></i>종목 <b id="stockPct">0%</b></span>
       <span><i class="dot cash"></i>현금 <b id="cashPct">0%</b></span>
     </div>
-  </section>
+  </div>
 
-  <section>
-    <div class="section-title">주식 목표 비중 계산</div>
-    <div class="target-input">
+  <div class="card">
+    <div class="card-title">🍉 주식 목표 비중 계산</div>
+    <div class="target-row">
       <input type="range" id="target" min="0" max="100" value="70">
-      <span class="target-value" id="targetValue">70%</span>
+      <div class="target-value-wrap">
+        <input type="text" inputmode="numeric" id="targetInput" class="target-value-input" value="70">
+        <span class="target-value-unit">%</span>
+      </div>
     </div>
+    <p style="font-size:13px; color:var(--sub); margin: -10px 0 16px;">평가액 기준 종목 비중을 목표치까지 맞추는 데 필요한 매매 금액입니다.</p>
 
-    <div class="result-card">
-      <div class="tag" id="resultTag">평가액 기준 종목 비중을 목표치까지 맞추는 데 필요한 매매 금액</div>
+    <div class="result" id="resultCard">
       <div class="amount" id="resultAmount">—</div>
       <div class="desc" id="resultDesc">호가, 갯수, 현금을 입력하면 계산됩니다.</div>
     </div>
-  </section>
+  </div>
 
   <footer>모든 계산은 이 페이지 안에서만 이루어지며 저장되지 않습니다.</footer>
 </div>
 
 <script>
 const priceEl = document.getElementById('price');
+const avgPriceEl = document.getElementById('avgPrice');
 const qtyEl = document.getElementById('qty');
 const cashEl = document.getElementById('cash');
 const targetEl = document.getElementById('target');
+const targetInputEl = document.getElementById('targetInput');
 
 const valuationEl = document.getElementById('valuation');
+const avgValuationEl = document.getElementById('avgValuation');
 const barStock = document.getElementById('barStock');
 const barCash = document.getElementById('barCash');
 const stockPctEl = document.getElementById('stockPct');
 const cashPctEl = document.getElementById('cashPct');
-const targetValueEl = document.getElementById('targetValue');
+const resultCard = document.getElementById('resultCard');
 const resultAmount = document.getElementById('resultAmount');
 const resultDesc = document.getElementById('resultDesc');
 
@@ -342,36 +395,53 @@ function sanitizeInput(el){
     recalc();
   });
 }
-[priceEl, qtyEl, cashEl].forEach(sanitizeInput);
-targetEl.addEventListener('input', recalc);
+[priceEl, avgPriceEl, qtyEl, cashEl].forEach(sanitizeInput);
+targetEl.addEventListener('input', () => {
+  targetInputEl.value = targetEl.value;
+  recalc();
+});
+targetInputEl.addEventListener('input', () => {
+  const raw = targetInputEl.value.replace(/[^0-9]/g, '');
+  targetInputEl.value = raw;
+  const clamped = Math.min(100, Math.max(0, Number(raw || 0)));
+  targetEl.value = clamped;
+  recalc();
+});
+targetInputEl.addEventListener('blur', () => {
+  const clamped = Math.min(100, Math.max(0, Number(targetInputEl.value || 0)));
+  targetInputEl.value = clamped;
+  targetEl.value = clamped;
+  recalc();
+});
 
 function recalc(){
   const price = toNumber(priceEl.value);
+  const avgPrice = toNumber(avgPriceEl.value);
   const qty = toNumber(qtyEl.value);
   const cash = toNumber(cashEl.value);
-  const target = Number(targetEl.value);
+  const target = Number(targetInputEl.value) || 0;
 
   const stockValue = price * qty;
+  const avgStockValue = avgPrice * qty;
   const total = stockValue + cash;
 
   valuationEl.textContent = formatWon(stockValue);
+  avgValuationEl.textContent = formatWon(avgStockValue);
 
   const stockPct = total > 0 ? (stockValue / total) * 100 : 50;
   const cashPct = total > 0 ? 100 - stockPct : 50;
 
   barStock.style.width = stockPct + '%';
   barCash.style.width = cashPct + '%';
-  barStock.textContent = total > 0 ? Math.round(stockPct) + '%' : '';
-  barCash.textContent = total > 0 ? Math.round(cashPct) + '%' : '';
+  barStock.textContent = total > 0 && stockPct > 12 ? stockPct.toFixed(1) + '%' : '';
+  barCash.textContent = total > 0 && cashPct > 12 ? cashPct.toFixed(1) + '%' : '';
 
-  stockPctEl.textContent = Math.round(stockPct) + '%';
-  cashPctEl.textContent = Math.round(cashPct) + '%';
-
-  targetValueEl.textContent = target + '%';
+  stockPctEl.textContent = stockPct.toFixed(1) + '%';
+  cashPctEl.textContent = cashPct.toFixed(1) + '%';
 
   if(total <= 0){
     resultAmount.textContent = '—';
-    resultAmount.className = 'amount';
+    resultCard.classList.remove('is-sell');
     resultDesc.textContent = '호가, 갯수, 현금을 입력하면 계산됩니다.';
     return;
   }
@@ -380,23 +450,20 @@ function recalc(){
   const diff = targetStockValue - stockValue;
 
   if(Math.abs(diff) < 1){
-    resultAmount.textContent = '이미 목표 비중입니다';
-    resultAmount.className = 'amount';
+    resultAmount.textContent = '이미 목표 비중이에요';
+    resultCard.classList.remove('is-sell');
     resultDesc.textContent = '현재 비중이 목표치와 거의 같습니다.';
     return;
   }
 
   const isBuy = diff > 0;
-  resultAmount.textContent = (isBuy ? '+ ' : '− ') + formatWon(Math.abs(diff));
-  resultAmount.className = 'amount ' + (isBuy ? 'buy' : 'sell');
+  const actionLabel = isBuy ? '매수' : '매도';
+  const tradeQty = price > 0 ? Math.floor(Math.abs(diff) / price) : 0;
+  const qtyText = price > 0 ? ` (${tradeQty.toLocaleString('ko-KR')}주)` : '';
+  resultAmount.innerHTML = `<span class="action-tag">${actionLabel}</span>` + formatWon(Math.abs(diff)) + `<span class="qty-tag">${qtyText}</span>`;
+  resultCard.classList.toggle('is-sell', !isBuy);
 
-  if(isBuy){
-    const buyQty = price > 0 ? Math.floor(diff / price) : 0;
-    resultDesc.textContent = `목표 비중까지 종목을 ${formatWon(diff)}만큼 추가 매수해야 합니다` + (price > 0 ? ` (약 ${buyQty.toLocaleString('ko-KR')}주).` : '.');
-  } else {
-    const sellQty = price > 0 ? Math.floor(Math.abs(diff) / price) : 0;
-    resultDesc.textContent = `목표 비중까지 종목을 ${formatWon(Math.abs(diff))}만큼 매도해야 합니다` + (price > 0 ? ` (약 ${sellQty.toLocaleString('ko-KR')}주).` : '.');
-  }
+  resultDesc.textContent = `평가액 기준 목표 비중(${target}%)에 맞추는 데 필요한 매매 금액이에요.`;
 }
 
 recalc();
